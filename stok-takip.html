@@ -24,7 +24,7 @@
   </header>
 
   <section class="summary" aria-label="Stok özeti">
-    <div class="metric"><span>Ürün çeşidi</span><strong id="metricProducts">57</strong></div>
+    <div class="metric"><span>Ürün çeşidi</span><strong id="metricProducts">58</strong></div>
     <div class="metric"><span>Sayımı girilmiş ürün</span><strong id="metricCounted">0</strong></div>
     <div class="metric"><span>Toplam kullanım kaydı</span><strong id="metricMovements">0</strong></div>
   </section>
@@ -36,7 +36,7 @@
 
   <section class="panel active" id="stockPanel">
     <div class="card">
-      <div class="searchbar"><div><h2>Ürün stokları</h2><p class="sub">İlk sayım miktarı ve birimi girin. Her kullanım kaydı kalan stoktan otomatik düşer.</p></div><input class="search" id="stockSearch" type="search" placeholder="Ürün ara..."></div>
+      <div class="searchbar"><div><h2>Ürün stokları</h2><p class="sub">İlk sayım miktarı ve birimi girin. KARIŞIK kaydı, miktarı kadar her üründen birer kutu düşer.</p></div><input class="search" id="stockSearch" type="search" placeholder="Ürün ara..."></div>
       <div class="table-wrap"><table><thead><tr><th>No.</th><th>Ürün adı</th><th class="num">İlk sayım</th><th>Birim</th><th class="num">Kullanılan</th><th class="num">Kalan</th></tr></thead><tbody id="stockRows"></tbody></table></div>
       <p class="foot">Sarı alanları düzenleyerek sayım miktarını ve birimi güncelleyebilirsiniz. Örnek birim: kg, adet, kasa.</p>
     </div>
@@ -45,7 +45,7 @@
   <section class="panel" id="usagePanel">
     <div class="layout">
       <form class="card" id="usageForm">
-        <h2>Yeni kullanım kaydı</h2><p class="sub">Her ürün kullanımı için ayrı kayıt ekleyin.</p>
+        <h2>Yeni kullanım kaydı</h2><p class="sub">Her ürün için ayrı kayıt ekleyin. KARIŞIK kaydında miktar kadar her üründen birer kutu düşer.</p>
         <div class="field"><label for="entryDate">Kayıt tarihi</label><input id="entryDate" type="date" required></div>
         <div class="field"><label for="partyNo">PARTİ NUMARASI</label><input id="partyNo" type="text" placeholder="Örn. P-2026-001" required></div>
         <div class="field"><label for="productName">ÜRÜNÜN ADI</label><select id="productName" required><option value="">Ürün seçin</option></select></div>
@@ -64,15 +64,15 @@
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const PRODUCTS=['SİVRİ','ÇARLİ','DOLMA','KAPYA','MACAR','KIL','KILÇIK','ÜÇBURUN','K.ŞİLİ','k.şili küçük','Y.ŞİLİ','y.şili küçük','CİN 150g','CİN 200g','SÜS BİBER','JALEPONE','PATLICAN','PATLICAN 6KG','HIYAR 500g','KABAK 500g','KABAK 1kg','M.Kabak 4kg','KABAK 4kg','K.TURP','Y.TURP','B.TURP','S.TURP','S.HAVUÇ','YERELMASI','AYŞEKADIN','EJDER ŞALE','EJDER 12li','EJDER 10lu','EJDER KIRMIZI','EJDER BEYAZ','MISIR','MISIR DİZME','DOMATES SALKIM','DOMATES TEKLİ','LAHANA','GALİA','KIRKAĞAÇ','KIRKAĞAÇ KAFES','BALKABAK KAFES','MUŞMULA','SANTAMARİA','DEVECİ','AYVA ŞALE','NAR ŞALE','AYVA 7','AYVA 9','AYVA 10','AYVA 12','NAR 7','NAR 9','NAR 10','NAR 12'];
+const PRODUCTS=['KARIŞIK','SİVRİ','ÇARLİ','DOLMA','KAPYA','MACAR','KIL','KILÇIK','ÜÇBURUN','K.ŞİLİ','k.şili küçük','Y.ŞİLİ','y.şili küçük','CİN 150g','CİN 200g','SÜS BİBER','JALEPONE','PATLICAN','PATLICAN 6KG','HIYAR 500g','KABAK 500g','KABAK 1kg','M.Kabak 4kg','KABAK 4kg','K.TURP','Y.TURP','B.TURP','S.TURP','S.HAVUÇ','YERELMASI','AYŞEKADIN','EJDER ŞALE','EJDER 12li','EJDER 10lu','EJDER KIRMIZI','EJDER BEYAZ','MISIR','MISIR DİZME','DOMATES SALKIM','DOMATES TEKLİ','LAHANA','GALİA','KIRKAĞAÇ','KIRKAĞAÇ KAFES','BALKABAK KAFES','MUŞMULA','SANTAMARİA','DEVECİ','AYVA ŞALE','NAR ŞALE','AYVA 7','AYVA 9','AYVA 10','AYVA 12','NAR 7','NAR 9','NAR 10','NAR 12'];
 const KEY='stok-sayim-takip-v1';
 let state=loadState();
 function loadState(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return{stock:v.stock&&typeof v.stock==='object'?v.stock:{},logs:Array.isArray(v.logs)?v.logs:[]}}catch{return{stock:{},logs:[]}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(v){return new Intl.NumberFormat('tr-TR',{maximumFractionDigits:3}).format(Number(v)||0)}
-function inventory(name){return state.stock[name]||{count:'',unit:''}}
-function used(name){return state.logs.reduce((n,l)=>n+(l.product===name?Number(l.qty)||0:0),0)}
+function inventory(name){return state.stock[name]||{count:'',unit:name==='KARIŞIK'?'kutu':''}}
+function used(name){const own=state.logs.reduce((n,l)=>n+(l.product===name?Number(l.qty)||0:0),0);return name==='KARIŞIK'?own:own+state.logs.reduce((n,l)=>n+(l.product==='KARIŞIK'?Number(l.qty)||0:0),0)}
 function remaining(name){const s=inventory(name);return s.count===''||s.count==null?null:Number(s.count)-used(name)}
 function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function showToast(s){const el=document.querySelector('#toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
